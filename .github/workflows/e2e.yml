@@ -2,8 +2,8 @@ name: e2e
 
 # End-to-end tests on an iOS simulator and an Android emulator, against
 # E2E_BUILD=1 release builds whose camera is simulated (e2e/app/fakeCamera.tsx).
-# Agent steps need the ANTHROPIC_API_KEY repository secret; without it they
-# skip and the deterministic tests still run.
+# Branch and pull-request runs never receive model credentials. Agent tests
+# therefore skip here while the deterministic tests still run.
 
 on:
   push:
@@ -68,8 +68,6 @@ jobs:
 
       - name: Run e2e
         run: npx e2e run --target ios --reporter list,junit
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
@@ -121,7 +119,6 @@ jobs:
           script: npx e2e run --target android --reporter list,junit
         env:
           E2E_ANDROID_DEVICE: emulator-5554
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
